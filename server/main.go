@@ -57,6 +57,7 @@ type fmtRequest struct {
 	Version string `json:"version"`
 	Current string `json:"current"`
 	Desired string `json:"desired"`
+	Align   bool   `json:"align"`
 }
 
 // RuleSet names the rule set to check against. Without it every set of the
@@ -85,9 +86,15 @@ type fmtResponse struct {
 	Error   string  `json:"error,omitempty"`
 }
 
-// diffOptions are the `pista diff` flags the page offers. A release that is
-// older than a flag does not list it in its help.
-var diffOptions = []string{"manage-routine", "bulk-alter", "explain", "allow-drop"}
+// commandOptions are the flags of each pista command the page offers. A
+// release that is older than a flag does not list it in its help.
+var commandOptions = []struct {
+	command string
+	options []string
+}{
+	{"diff", []string{"manage-routine", "bulk-alter", "explain", "allow-drop"}},
+	{"fmt", []string{"align"}},
+}
 
 // RuleSets lists the lint rule sets of the release, such as pgwiki and
 // gitlab, in name order.
@@ -116,18 +123,20 @@ func newReleases(dir, rulesDir string, versions []string) *releases {
 	r.options = sync.OnceValues(func() ([]release, error) {
 		var list []release
 		for _, v := range r.versions {
-			help, err := runPista(context.Background(), r.bin(v), "", "diff", "--help")
-			if err != nil {
-				return nil, err
-			}
 			sets, err := r.ruleSets(v)
 			if err != nil {
 				return nil, err
 			}
 			rel := release{Version: v, Options: []string{}, RuleSets: sets}
-			for _, opt := range diffOptions {
-				if strings.Contains(help, "--"+opt) {
-					rel.Options = append(rel.Options, opt)
+			for _, c := range commandOptions {
+				help, err := runPista(context.Background(), r.bin(v), "", c.command, "--help")
+				if err != nil {
+					return nil, err
+				}
+				for _, opt := range c.options {
+					if strings.Contains(help, "--"+opt) {
+						rel.Options = append(rel.Options, opt)
+					}
 				}
 			}
 			if len(sets) > 0 {
@@ -449,7 +458,12 @@ func runDiff(ctx context.Context, pista string, req *diffRequest) (string, error
 func runFmt(ctx context.Context, pista string, req *fmtRequest) (*fmtResponse, error) {
 	var res fmtResponse
 	err := withSchemas(req.Current, req.Desired, func(dir string) error {
-		if _, err := runPista(ctx, pista, dir, "fmt", "--", currentFile, desiredFile); err != nil {
+		args := []string{"fmt"}
+		if req.Align {
+			args = append(args, "--align")
+		}
+		args = append(args, "--", currentFile, desiredFile)
+		if _, err := runPista(ctx, pista, dir, args...); err != nil {
 			// pista names each file that failed with its error, then adds a
 			// summary line that says nothing more.
 			var lines []string
