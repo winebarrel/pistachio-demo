@@ -6,7 +6,7 @@
 
 # The pista releases the playground offers, newest first. The first is the
 # default. The Update pista workflow rewrites this line.
-ARG PISTA_VERSIONS="1.94.3 1.94.2 1.94.1"
+ARG PISTA_VERSIONS="1.94.4 1.94.3 1.94.2"
 
 FROM golang:1.27 AS build
 WORKDIR /src
