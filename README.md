@@ -185,7 +185,7 @@ Without `version` it runs the newest release; a version the image does not
 have is answered with 400.
 
 `GET /api/versions` returns the releases in the image, newest first, each
-with the `pista diff` options and the lint rule sets it has:
+with the `pista diff` and `pista fmt` options and the lint rule sets it has:
 `{"versions": [{"version": "1.66.0", "options": ["manage-routine", ...], "rule_sets": ["gitlab", "pgwiki"]}]}`.
 
 `POST /api/lint` takes
@@ -200,6 +200,8 @@ that names no rule. When either file fails to parse it returns
 Without it every set of the release is used. A name the release does not
 have is answered with 400.
 
-`POST /api/fmt` takes `{"version": "...", "current": "...", "desired": "..."}`,
-formats both with `pista fmt`, and returns them in the same shape. When either
-fails to parse it returns only `{"error": "..."}`, naming the file.
+`POST /api/fmt` takes
+`{"version": "...", "current": "...", "desired": "...", "align": true}`,
+formats both with `pista fmt`, and returns `{"current": "...", "desired": "..."}`.
+`align` adds `--align`, which pista has from 1.94.3. When either file fails to
+parse it returns only `{"error": "..."}`, naming the file.

@@ -519,6 +519,7 @@
     <label title="Manage functions and procedures"><input type="checkbox" id="manage-routine" checked> --manage-routine</label>
     <label title="Combine consecutive ALTER TABLE actions on the same table"><input type="checkbox" id="bulk-alter"> --bulk-alter</label>
     <label title="Comment each statement that scans or rewrites a table with what it does and what its lock blocks"><input type="checkbox" id="explain"> --explain</label>
+    <label title="Format aligns the column types and the comments at the end of the column lines"><input type="checkbox" id="align"> fmt --align</label>
     <label title="Allow dropping this object type">--allow-drop
       <select id="allow-drop">
         <option value="">(none)</option>
@@ -657,7 +658,7 @@
   // next to the title.
   function applyVersion() {
     const release = chosenRelease();
-    for (const option of ["manage-routine", "bulk-alter", "explain", "allow-drop"]) {
+    for (const option of ["manage-routine", "bulk-alter", "explain", "allow-drop", "align"]) {
       const el = $(option);
       const ok = supports(option);
       el.disabled = busy || !ok;
@@ -711,6 +712,7 @@
       manage_routine: supports("manage-routine") && $("manage-routine").checked,
       bulk_alter: supports("bulk-alter") && $("bulk-alter").checked,
       explain: supports("explain") && $("explain").checked,
+      align: supports("align") && $("align").checked,
     };
   }
 
@@ -727,6 +729,7 @@
     $("manage-routine").checked = s.manage_routine;
     $("bulk-alter").checked = s.bulk_alter;
     $("explain").checked = s.explain === true;
+    $("align").checked = s.align === true;
     return typeof s.version === "string" ? s.version : "";
   }
 
@@ -967,8 +970,8 @@
   // Returns whether both editors were formatted.
   async function format() {
     if (busy) return false;
-    const { version, current: c, desired: d } = inputs();
-    const answer = await callPista("/api/fmt", { version, current: c, desired: d }, "Formatting");
+    const { version, current: c, desired: d, align } = inputs();
+    const answer = await callPista("/api/fmt", { version, current: c, desired: d, align }, "Formatting");
     if (!answer) return false;
     if (answer.error) {
       render(`Could not format:\n${answer.error}`, true);

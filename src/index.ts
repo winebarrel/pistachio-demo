@@ -25,6 +25,7 @@ interface Share {
   manage_routine: boolean;
   bulk_alter: boolean;
   explain: boolean;
+  align: boolean;
   version: string;
 }
 
@@ -48,6 +49,7 @@ function parseShare(body: unknown): Share | null {
     manage_routine: b.manage_routine === true,
     bulk_alter: b.bulk_alter === true,
     explain: b.explain === true,
+    align: b.align === true,
     // Empty means the newest release at the time the link is opened.
     version:
       typeof b.version === "string" && /^[0-9A-Za-z.+-]{0,32}$/.test(b.version)
