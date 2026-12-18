@@ -6,6 +6,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # A release of cf works only with certain releases of wrangler, so the two
+    # are updated in one pull request.
+    groups:
+      cloudflare-cli:
+        patterns:
+          - cf
+          - wrangler
   - package-ecosystem: docker
     directory: /
     schedule:
